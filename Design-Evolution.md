@@ -13,6 +13,7 @@ guilds --- mongoGuilds[(Guilds MongoDB)]
 accs --- swgohApi(SWGOH API Connector)
 guilds --- swgohApi
 swgohApi --- refresher(Scheduled Refresh Tasks)
+refresher --- refresherMongo[(Refresher MongoDB)]
 refresher -.- kafka{{"Kafka"}}
 accs -.- kafka
 guilds -.- kafka
