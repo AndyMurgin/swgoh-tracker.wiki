@@ -37,3 +37,32 @@ accs ->> api: Created account info
 api ->> client: Register response
 client ->> User: Confirmation with Account info
 ```
+
+### Register Guild
+```mermaid
+sequenceDiagram
+actor User
+participant client as Client (tg/Discord bot) in Group Chat
+participant api as API Gateway
+participant guilds as Guilds Service
+participant accs as Accounts Service
+participant swgohApi as SWGOH API Connector
+participant Kafka
+participant refresher as Scheduled Refresh Tasks
+User ->> client: Register guild
+client ->> api: Register request
+api ->> guilds: Create guild record
+guilds ->> swgohApi: Fetch Guild info
+swgohApi ->> guilds: Guild Info
+guilds ->> guilds: Create a record, save fetched snapshot
+guilds -->>+ Kafka: Guild registered message
+guilds ->> api: Created guild record info
+api ->> client: Register response
+client ->> User: Confirmation with Guild info
+Kafka -->> refresher: Guild registered message
+refresher ->> refresher: Register Guild for Refresh Task
+Kafka -->> accs: Guild registered message
+accs ->> swgohApi: Get Guild members info
+swgohApi ->> accs: Accounts Snapshot
+accs ->> accs: Save Accounts Info
+```
