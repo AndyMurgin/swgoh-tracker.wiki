@@ -1,5 +1,6 @@
 
-### Let's try to visualise the expected design
+# v0.1 (Initial)
+## Architecture Diagram
 
 ```mermaid
 flowchart TB
@@ -15,4 +16,15 @@ swgohApi --- refresher(Scheduled Refresh Tasks)
 refresher -.- kafka{{"Kafka"}}
 accs -.- kafka
 guilds -.- kafka
+```
+
+## Main Workflows
+### Register player account
+```mermaid
+sequenceDiagram
+participant User
+participant Client (tg/Discord bot)
+participant "API Gateway"
+participant "Accounts Service"
+participant "SWGOH API Connector"
 ```
