@@ -30,6 +30,7 @@ participant accs as Accounts Service
 participant swgohApi as SWGOH API Connector
 participant Kafka
 participant refresher as Scheduled Refresh Tasks
+
 User ->> client: Register with ally code
 client ->> api: Register request
 api ->> accs: Create account
@@ -55,6 +56,7 @@ participant accs as Accounts Service
 participant swgohApi as SWGOH API Connector
 participant Kafka
 participant refresher as Scheduled Refresh Tasks
+
 User ->> client: Register guild
 client ->> api: Register request
 api ->> guilds: Create guild record
@@ -71,4 +73,37 @@ Kafka -->> accs: Guild registered message
 accs ->> swgohApi: Get Guild members info
 swgohApi ->> accs: Accounts Snapshot
 accs ->> accs: Save Accounts Info
+```
+
+### Refresh Tasks for Registered Records (Accounts, Guilds)
+```mermaid
+sequenceDiagram
+participant swgohApi as SWGOH API Connector
+participant refresher as Scheduled Refresh Tasks
+participant Kafka
+participant service as Accounts/Guilds Service
+participant api as API Gateway
+participant client as Client (tg/Discord bot) in Group Chat
+actor User
+
+loop Every minute
+ client -->> api: Any notification?
+ api -->> service: check for new notifications
+ service -->> api: no new notifications
+ api -->> client: nope
+end
+refresher ->> swgohApi: Get new record snapshot
+swgohApi ->> refresher: Record snapshot
+refresher ->> service: Get previous record snapshot
+service ->> refresher: Previous Record snapshot
+refresher ->> refresher: Calculate Diff
+refresher -->> Kafka: Found Diff messages
+Kafka -->> service: Found Diff messages
+service ->> service: Save new snapshot with Diff
+service ->> service: register notification message
+client ->> api: Any notification?
+api ->> service: check for new notifications
+service ->> api: New notification for you!
+api ->> client: New notification
+client ->> User: Take a look!
 ```
