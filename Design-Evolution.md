@@ -22,9 +22,18 @@ guilds -.- kafka
 ### Register player account
 ```mermaid
 sequenceDiagram
-participant User
-participant Client (tg/Discord bot)
-participant "API Gateway"
-participant "Accounts Service"
-participant "SWGOH API Connector"
+actor User
+participant client as Client (tg/Discord bot)
+participant api as API Gateway
+participant accs as Accounts Service
+participant swgohApi as SWGOH API Connector
+User ->> client: Register with ally code
+client ->> api: Register request
+api ->> accs: Create account
+accs ->> swgohApi: Fetch Info by ally code
+swgohApi ->> accs: Player Info
+accs ->> accs: Create an account, save fetched snapshot
+accs ->> api: Created account info
+api ->> client: Register response
+client ->> User: Confirmation with Account info
 ```
