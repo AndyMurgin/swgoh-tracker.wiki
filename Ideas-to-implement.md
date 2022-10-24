@@ -1,0 +1,3 @@
+- Kafka
+- HATEOS
+- Swagger
