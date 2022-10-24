@@ -27,15 +27,20 @@ participant client as Client (tg/Discord bot)
 participant api as API Gateway
 participant accs as Accounts Service
 participant swgohApi as SWGOH API Connector
+participant Kafka
+participant refresher as Scheduled Refresh Tasks
 User ->> client: Register with ally code
 client ->> api: Register request
 api ->> accs: Create account
 accs ->> swgohApi: Fetch Info by ally code
 swgohApi ->> accs: Player Info
 accs ->> accs: Create an account, save fetched snapshot
+accs -->> Kafka: Player registered message
 accs ->> api: Created account info
 api ->> client: Register response
 client ->> User: Confirmation with Account info
+Kafka -->> refresher: Player registered message
+refresher ->> refresher: Register Player for Refresh Task
 ```
 
 ### Register Guild
